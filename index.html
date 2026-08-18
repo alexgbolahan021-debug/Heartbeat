@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07030b" />
+  <title>Heartbeat — For Favour</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div class="vignette"></div>
+
+  <main id="intro" class="intro-screen">
+    <section class="terminal-card" aria-label="Heartbeat launcher">
+      <div class="window-bar"><span></span><span></span><span></span><b>heartbeat.js</b></div>
+      <div class="card-content">
+        <div class="mini-heart" aria-hidden="true">♥</div>
+        <p class="eyebrow">A private little program</p>
+        <h1>heartbeat<span>.js</span></h1>
+        <p class="for-line">Compiling a heartbeat for <strong>Favour</strong>...</p>
+        <div class="status"><span class="pulse-dot"></span><span id="statusText">Compiling 3D coordinates...</span></div>
+        <div class="progress"><i id="progressBar"></i></div>
+        <button id="runButton">RUN FAVOUR'S HEARTBEAT <span>→</span></button>
+        <p class="signature">coded with care by <strong>Alex</strong></p>
+      </div>
+    </section>
+  </main>
+
+  <section id="experience" class="experience" aria-hidden="true">
+    <div class="top-note">FOR <span>FAVOUR</span> · FROM <span>ALEX</span></div>
+    <div id="heartHit" class="heart-hit" role="button" tabindex="0" aria-label="Open a message for Favour"></div>
+    <div class="heart-caption">
+      <h2>I CODED THIS HEARTBEAT FOR YOU, FAVOUR <span>💕</span></h2>
+      <p>Every particle found its way here for a reason.</p>
+    </div>
+    <div class="floating-name name-one">FAVOUR</div>
+    <div class="floating-name name-two">ALEX ♥ FAVOUR</div>
+    <div class="floating-name name-three">ALWAYS</div>
+    <button id="replayButton" class="replay">REPLAY HEARTBEAT</button>
+  </section>
+
+  <div id="messageOverlay" class="overlay" aria-hidden="true">
+    <article class="message-card">
+      <button id="closeMessage" class="close" aria-label="Close message">×</button>
+      <p class="message-kicker">A MESSAGE FROM ALEX</p>
+      <h2>For Favour <span>♥</span></h2>
+      <div id="messageText" class="message-text"></div>
+      <div class="message-sign">— coded with love by <strong>Alex</strong></div>
+    </article>
+  </div>
+
+  <audio id="music" loop preload="none" aria-label="Background music">
+    <source src="audio/heartbeat.mp3" type="audio/mpeg" />
+  </audio>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
