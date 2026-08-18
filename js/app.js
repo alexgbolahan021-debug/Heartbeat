@@ -7,19 +7,21 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});rende
 const group=new THREE.Group();scene.add(group);
 
 const phrases=['FAVOUR','Favour ♥','i love you','forever','sweetheart','te amo','je t’aime','me & you','always','for Favour','Alex → Favour','made with love','FAVOUR ♥','ALEX'];
-const count=2600;const positions=new Float32Array(count*3),targets=new Float32Array(count*3),sizes=new Float32Array(count);
+const count=2800;const positions=new Float32Array(count*3),targets=new Float32Array(count*3),sizes=new Float32Array(count);
 const rand=(a,b)=>a+Math.random()*(b-a);
+// Uniformly fill the mathematical heart interior so the silhouette stays smooth instead of looking like a rough outline.
 function heartSurface(){
  const t=Math.random()*Math.PI*2;
- const radius=Math.sqrt(Math.random());
  const x=16*Math.pow(Math.sin(t),3)*.205;
  const y=(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*.205;
- const z=rand(-1.65,1.65)*Math.sqrt(1-radius*.65);
- return [x*radius,y*radius,z];
+ // Keep the outer silhouette clean, while adding depth from the center outward.
+ const depth=Math.sqrt(Math.random());
+ const thickness=.72*Math.sqrt(Math.max(0,1-(x*x+y*y)/18));
+ return [x*depth,y*depth,rand(-1.55,1.55)*thickness];
 }
 for(let i=0;i<count;i++){
  const k=i*3;positions[k]=rand(-13,13);positions[k+1]=rand(-9,9);positions[k+2]=rand(-7,5);
- const p=heartSurface();targets[k]=p[0];targets[k+1]=p[1];targets[k+2]=p[2];sizes[i]=rand(.8,2.3);
+ const p=heartSurface();targets[k]=p[0];targets[k+1]=p[1];targets[k+2]=p[2];sizes[i]=rand(.75,2.1);
 }
 const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('aSize',new THREE.BufferAttribute(sizes,1));
 const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uColor:{value:new THREE.Color('#ff78ad')},uPixelRatio:{value:Math.min(devicePixelRatio,2)},uOpacity:{value:0}},vertexShader:`attribute float aSize;uniform float uPixelRatio;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=aSize*uPixelRatio*(72./max(1.,-mv.z));}`,fragmentShader:`uniform vec3 uColor;uniform float uOpacity;void main(){float d=distance(gl_PointCoord,vec2(.5));float a=smoothstep(.5,.03,d)*uOpacity;gl_FragColor=vec4(uColor,a);}`});
@@ -50,4 +52,10 @@ function closeMessage(){overlay.classList.remove('open');overlay.setAttribute('a
 heartHit.addEventListener('click',openMessage);heartHit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openMessage()});close.addEventListener('click',closeMessage);overlay.addEventListener('click',e=>{if(e.target===overlay)closeMessage()});
 
 const clock=new THREE.Clock();
-function animate(now){requestAnimationFrame(animate);const elapsed=clock.getElapsedTime();if(running){const t=Math.min((now-launchStart)/3200,1);const ease=1-Math.pow(1-t,3);material.uniforms.uOpacity.value=Math.min(1,ease);const pos=geometry.attributes.position.array;const beat=1+Math.pow(Math.max(0,Math.sin(elapsed*3.1)),16)*.11;const attraction=.025+ease*.055;for(let i=0;i<count;i++){const k=i*3;pos[k]+=(targets[k]*beat-pos[k])*attraction;pos[k+1]+=(targets[k+1]*beat-pos[k+1])*attraction;pos[k+2]+=(targets[k+2]*beat-pos[k+2])*attraction}geometry.attributes.position.needsUpdate=true;phraseSprites.forEach(s=>{const local=Math.max(0,Math.min(1,(now-launchStart-900-s.delay*100)/1200));s.sprite.material.opacity=local; s.sprite.position.lerp(s.target,.035)});group.rotation.y+=(mouseX*.18-group.rotation.y)*.025;group.rotation.x+=(-mouseY*.11-group.rotation.x)*.025;group.scale.setScalar(beat)}renderer.render(scene,camera)}animate(performance.now());
+function animate(now){requestAnimationFrame(animate);const elapsed=clock.getElapsedTime();if(running){const t=Math.min((now-launchStart)/3200,1);const ease=1-Math.pow(1-t,3);material.uniforms.uOpacity.value=Math.min(1,ease);const pos=geometry.attributes.position.array;const beat=1+Math.pow(Math.max(0,Math.sin(elapsed*3.1)),16)*.11;const attraction=.025+ease*.055;for(let i=0;i<count;i++){const k=i*3;pos[k]+=(targets[k]*beat-pos[k])*attraction;pos[k+1]+=(targets[k+1]*beat-pos[k+1])*attraction;pos[k+2]+=(targets[k+2]*beat-pos[k+2])*attraction}geometry.attributes.position.needsUpdate=true;phraseSprites.forEach(s=>{const local=Math.max(0,Math.min(1,(now-launchStart-900-s.delay*100)/1200));s.sprite.material.opacity=local;s.sprite.position.lerp(s.target,.035)});
+ // Slow continuous cinematic rotation, independent of the heartbeat pulse. Mouse movement adds only a subtle tilt.
+ group.rotation.y+=0.0017;
+ group.rotation.x+=(mouseY*.06-group.rotation.x)*.012;
+ group.rotation.z+=(mouseX*.035-group.rotation.z)*.012;
+ group.scale.setScalar(beat);
+ }renderer.render(scene,camera)}animate(performance.now());
